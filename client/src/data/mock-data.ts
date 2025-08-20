@@ -1,3 +1,5 @@
+import { FinancialLiteracyProgress, Module, Lesson, AchievementBadge } from "@/types/financial-literacy";
+
 export const expenseCategories = [
   { id: "food_mess", name: "Food & Mess", emoji: "🍽️", color: "#FB923C" },
   { id: "outings_social", name: "Outings & Social", emoji: "🎉", color: "#3B82F6" },
@@ -9,75 +11,92 @@ export const expenseCategories = [
   { id: "others", name: "Others", emoji: "📦", color: "#6B7280" }
 ];
 
-export const financialLiteracyModules = [
+export const mockFinancialLiteracyProgress: FinancialLiteracyProgress = {
+  id: "1",
+  totalLessonsCompleted: 12,
+  currentStreak: 5,
+  currentModule: "banking_basics",
+  moduleProgress: 75,
+  badges: ["budget_master", "savings_star", "quiz_champion"]
+};
+
+export const achievementBadges: AchievementBadge[] = [
+  { id: "budget_master", name: "Budget Master", description: "Create your first budget", icon: "⭐" },
+  { id: "savings_star", name: "Savings Star", description: "Save your first ₹1000", icon: "🐷" },
+  { id: "quiz_champion", name: "Quiz Champion", description: "Perfect score on 3 quizzes", icon: "🎓" },
+  { id: "streak_keeper", name: "Streak Keeper", description: "Maintain a 7-day streak", icon: "🔥" },
+  { id: "group_organizer", name: "Group Organizer", description: "Create a group expense", icon: "👥" },
+  { id: "smart_spender", name: "Smart Spender", description: "Stay under budget for a month", icon: "🧠" }
+];
+
+export const financialLiteracyModules: Module[] = [
   {
     id: "banking_basics",
     name: "Banking Basics",
     description: "Understanding bank accounts, transactions, and digital payments",
+    duration: "2 hours",
+    difficulty: "Beginner",
+    completed: false,
+    progress: 75,
     lessons: [
       "How to open a bank account",
       "Understanding UPI and digital payments",
       "Reading bank statements",
       "ATM safety and usage",
       "Online banking security"
-    ],
-    duration: "2 hours",
-    difficulty: "Beginner"
+    ]
   },
   {
     id: "budgeting_essentials",
     name: "Budgeting Essentials",
     description: "Learn to create and manage budgets effectively",
+    duration: "3 hours",
+    difficulty: "Beginner",
+    completed: false,
+    progress: 0,
     lessons: [
       "Creating your first budget",
       "50/30/20 rule explained",
       "Tracking expenses",
       "Budget adjustments",
       "Emergency fund planning"
-    ],
-    duration: "3 hours",
-    difficulty: "Beginner"
+    ]
   },
   {
     id: "credit_basics",
     name: "Credit & Loans",
     description: "Understanding credit scores, loans, and responsible borrowing",
+    duration: "2.5 hours",
+    difficulty: "Intermediate",
+    completed: false,
+    progress: 0,
     lessons: [
       "What is a credit score?",
       "Building credit as a student",
       "Types of loans",
       "Interest rates explained",
       "Avoiding debt traps"
-    ],
-    duration: "2.5 hours",
-    difficulty: "Intermediate"
+    ]
   },
   {
     id: "investment_intro",
     name: "Investment Basics",
     description: "Introduction to investing and growing your money",
+    duration: "4 hours",
+    difficulty: "Intermediate",
+    completed: false,
+    progress: 0,
     lessons: [
       "Why should you invest?",
       "Types of investments",
       "Risk and return",
       "SIP and mutual funds",
       "Tax-saving investments"
-    ],
-    duration: "4 hours",
-    difficulty: "Intermediate"
+    ]
   }
 ];
 
-export const achievementBadges = [
-  { id: "budget_master", name: "Budget Master", description: "Successfully stayed within budget for a month", emoji: "⭐" },
-  { id: "saver", name: "Saver", description: "Saved ₹1000 through round-up savings", emoji: "🐷" },
-  { id: "learner", name: "Learner", description: "Completed 5 financial literacy lessons", emoji: "🎓" },
-  { id: "streak_keeper", name: "Streak Keeper", description: "Maintained a 7-day learning streak", emoji: "🔥" },
-  { id: "group_organizer", name: "Group Organizer", description: "Created and managed a group successfully", emoji: "👥" },
-  { id: "smart_spender", name: "Smart Spender", description: "Avoided peer pressure spending for 2 weeks", emoji: "🧠" },
-  { id: "emergency_builder", name: "Emergency Builder", description: "Built an emergency fund of ₹5000", emoji: "🛡️" },
-  { id: "bill_splitter", name: "Bill Splitter", description: "Split 10 bills with friends", emoji: "🤝" }
-];
+
 
 export const savingsTips = [
   "Use the round-up feature to save spare change automatically",

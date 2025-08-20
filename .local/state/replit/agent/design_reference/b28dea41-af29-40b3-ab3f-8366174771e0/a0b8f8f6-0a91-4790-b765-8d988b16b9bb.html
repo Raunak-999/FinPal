@@ -1,0 +1,777 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinPal - Smart Student Finance Companion</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0fdfa',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e'
+                        },
+                        secondary: {
+                            500: '#8b5cf6',
+                            600: '#7c3aed'
+                        },
+                        warning: {
+                            500: '#f59e0b',
+                            600: '#d97706'
+                        },
+                        danger: {
+                            500: '#ef4444',
+                            600: '#dc2626'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif']
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.3s ease-out',
+                        'bounce-in': 'bounceIn 0.6s ease-out',
+                        'pulse-slow': 'pulse 3s infinite',
+                        'wiggle': 'wiggle 1s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        },
+                        bounceIn: {
+                            '0%': { opacity: '0', transform: 'scale(0.3)' },
+                            '50%': { opacity: '1', transform: 'scale(1.05)' },
+                            '100%': { opacity: '1', transform: 'scale(1)' }
+                        },
+                        wiggle: {
+                            '0%, 100%': { transform: 'rotate(-3deg)' },
+                            '50%': { transform: 'rotate(3deg)' }
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- @COMPONENT: App Container -->
+    <div class="min-h-screen bg-gradient-to-br from-primary-50 via-white to-purple-50">
+        
+        <!-- @COMPONENT: Navigation Header -->
+        <header class="bg-white shadow-sm border-b border-gray-100 sticky top-0 z-50">
+            <!-- @END_COMPONENT: Navigation Header -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-16">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-gradient-to-r from-primary-500 to-secondary-500 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-wallet text-white text-lg"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-xl font-bold bg-gradient-to-r from-primary-600 to-secondary-600 bg-clip-text text-transparent">FinPal</h1>
+                            <p class="text-xs text-gray-500">Smart Finance Companion</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center space-x-4">
+                        <button class="relative p-2 text-gray-400 hover:text-gray-600 transition-colors">
+                            <i class="fas fa-bell text-lg"></i>
+                            <span class="absolute -top-1 -right-1 w-3 h-3 bg-danger-500 rounded-full animate-pulse"></span>
+                        </button>
+                        <div class="flex items-center space-x-2">
+                            <!-- Profile picture of a young Indian college student -->
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=40&h=40" alt="Profile picture" class="w-8 h-8 rounded-full object-cover" />
+                            <span class="text-sm font-medium text-gray-700" data-bind="user.name">Arjun</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- @COMPONENT: Main Content -->
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- @END_COMPONENT: Main Content -->
+
+            <!-- @COMPONENT: Welcome Section -->
+            <div class="mb-8 animate-fade-in">
+                <!-- @END_COMPONENT: Welcome Section -->
+                <div class="bg-gradient-to-r from-primary-500 via-primary-600 to-secondary-500 rounded-2xl p-6 text-white relative overflow-hidden">
+                    <div class="relative z-10">
+                        <h2 class="text-2xl font-bold mb-2">Good morning, <span data-bind="user.name">Arjun</span>! 🌅</h2>
+                        <p class="text-primary-100 mb-4">Ready to make smart financial decisions today?</p>
+                        
+                        <!-- Current Month Allowance Display -->
+                        <div class="bg-white/20 rounded-xl p-4 backdrop-blur-sm">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm text-primary-100">This Month's Allowance</p>
+                                    <p class="text-3xl font-bold" data-bind="user.monthlyAllowance">₹8,500</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-sm text-primary-100">Remaining</p>
+                                    <p class="text-xl font-semibold" data-bind="user.remainingAllowance">₹3,240</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Progress Ring -->
+                            <div class="mt-4 flex items-center justify-center">
+                                <div class="relative w-20 h-20">
+                                    <svg class="w-20 h-20 transform -rotate-90" viewBox="0 0 100 100">
+                                        <circle cx="50" cy="50" r="40" stroke="rgba(255,255,255,0.2)" stroke-width="8" fill="none"/>
+                                        <circle cx="50" cy="50" r="40" stroke="white" stroke-width="8" fill="none" 
+                                                stroke-dasharray="251.2" stroke-dashoffset="167" 
+                                                class="transition-all duration-1000 ease-out"/>
+                                    </svg>
+                                    <div class="absolute inset-0 flex items-center justify-center">
+                                        <span class="text-lg font-bold">62%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Background decoration -->
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16"></div>
+                    <div class="absolute bottom-0 left-0 w-24 h-24 bg-white/10 rounded-full translate-y-12 -translate-x-12"></div>
+                </div>
+            </div>
+
+            <!-- @COMPONENT: Dashboard Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                <!-- @END_COMPONENT: Dashboard Grid -->
+
+                <!-- @COMPONENT: Expense Breakdown Chart -->
+                <div class="lg:col-span-2">
+                    <!-- @END_COMPONENT: Expense Breakdown Chart -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-semibold text-gray-800">Expense Breakdown</h3>
+                            <button class="text-sm text-primary-600 hover:text-primary-700 font-medium">View All</button>
+                        </div>
+                        
+                        <div class="flex flex-col md:flex-row items-center">
+                            <div class="w-full md:w-1/2 mb-4 md:mb-0">
+                                <canvas id="expenseChart" width="200" height="200"></canvas>
+                            </div>
+                            
+                            <div class="w-full md:w-1/2 space-y-3">
+                                <!-- @MAP: expenseCategories.map(category => ( -->
+                                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-3 h-3 bg-orange-500 rounded-full"></div>
+                                        <span class="text-sm font-medium">🍽️ Food & Mess</span>
+                                    </div>
+                                    <span class="text-sm font-semibold text-gray-700">₹2,800</span>
+                                </div>
+                                
+                                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-3 h-3 bg-blue-500 rounded-full"></div>
+                                        <span class="text-sm font-medium">🎉 Outings & Social</span>
+                                    </div>
+                                    <span class="text-sm font-semibold text-gray-700">₹1,950</span>
+                                </div>
+                                
+                                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                                        <span class="text-sm font-medium">🚌 Transport</span>
+                                    </div>
+                                    <span class="text-sm font-semibold text-gray-700">₹780</span>
+                                </div>
+                                
+                                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-3 h-3 bg-purple-500 rounded-full"></div>
+                                        <span class="text-sm font-medium">📚 Study Materials</span>
+                                    </div>
+                                    <span class="text-sm font-semibold text-gray-700">₹630</span>
+                                </div>
+                                <!-- @END_MAP )) -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- @COMPONENT: Quick Actions & Alerts -->
+                <div class="space-y-6">
+                    <!-- @END_COMPONENT: Quick Actions & Alerts -->
+                    
+                    <!-- Peer Pressure Alert -->
+                    <div class="bg-gradient-to-r from-warning-500 to-danger-500 rounded-2xl p-6 text-white animate-pulse-slow" data-mock="true">
+                        <div class="flex items-start space-x-3">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-exclamation-triangle text-xl animate-wiggle"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-2">Peer Pressure Alert! 🚨</h4>
+                                <p class="text-sm text-warning-100 mb-3">You've spent 35% more on outings this week. Your friend group activities are affecting your budget.</p>
+                                <button class="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                                    View Suggestions
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Action Buttons -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                        <h4 class="font-semibold text-gray-800 mb-4">Quick Actions</h4>
+                        <div class="space-y-3">
+                            <button class="w-full bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white p-3 rounded-xl font-medium transition-all transform hover:scale-105 hover:shadow-md">
+                                <i class="fas fa-plus mr-2"></i>Add Expense
+                            </button>
+                            <button class="w-full bg-gradient-to-r from-secondary-500 to-secondary-600 hover:from-secondary-600 hover:to-secondary-700 text-white p-3 rounded-xl font-medium transition-all transform hover:scale-105 hover:shadow-md">
+                                <i class="fas fa-users mr-2"></i>Split Bill
+                            </button>
+                            <button class="w-full bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white p-3 rounded-xl font-medium transition-all transform hover:scale-105 hover:shadow-md">
+                                <i class="fas fa-piggy-bank mr-2"></i>Set Budget
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Savings Progress -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 class="font-semibold text-gray-800">Emergency Fund</h4>
+                            <span class="text-sm text-gray-500">₹2,100 / ₹5,000</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-3 mb-3 overflow-hidden">
+                            <div class="bg-gradient-to-r from-green-500 to-green-600 h-3 rounded-full transition-all duration-1000 ease-out" style="width: 42%"></div>
+                        </div>
+                        <p class="text-sm text-gray-600">42% complete - You're doing great! 🎉</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- @COMPONENT: Recent Transactions & Financial Literacy -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <!-- @END_COMPONENT: Recent Transactions & Financial Literacy -->
+                
+                <!-- Recent Transactions -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800">Recent Transactions</h3>
+                        <button class="text-sm text-primary-600 hover:text-primary-700 font-medium">View All</button>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <!-- @MAP: recentTransactions.map(transaction => ( -->
+                        <div class="flex items-center space-x-4 p-3 hover:bg-gray-50 rounded-lg transition-colors cursor-pointer" data-mock="true">
+                            <div class="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center">
+                                <span class="text-lg">🍽️</span>
+                            </div>
+                            <div class="flex-1">
+                                <p class="font-medium text-gray-800">Hostel Mess</p>
+                                <p class="text-sm text-gray-500">Today, 2:30 PM</p>
+                            </div>
+                            <span class="font-semibold text-gray-800">-₹180</span>
+                        </div>
+                        
+                        <div class="flex items-center space-x-4 p-3 hover:bg-gray-50 rounded-lg transition-colors cursor-pointer" data-mock="true">
+                            <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                <span class="text-lg">🎉</span>
+                            </div>
+                            <div class="flex-1">
+                                <p class="font-medium text-gray-800">Movie with Friends</p>
+                                <p class="text-sm text-gray-500">Yesterday, 7:00 PM</p>
+                            </div>
+                            <span class="font-semibold text-gray-800">-₹350</span>
+                        </div>
+                        
+                        <div class="flex items-center space-x-4 p-3 hover:bg-gray-50 rounded-lg transition-colors cursor-pointer" data-mock="true">
+                            <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                                <span class="text-lg">🚌</span>
+                            </div>
+                            <div class="flex-1">
+                                <p class="font-medium text-gray-800">Auto to College</p>
+                                <p class="text-sm text-gray-500">Yesterday, 9:00 AM</p>
+                            </div>
+                            <span class="font-semibold text-gray-800">-₹60</span>
+                        </div>
+                        
+                        <div class="flex items-center space-x-4 p-3 hover:bg-gray-50 rounded-lg transition-colors cursor-pointer" data-mock="true">
+                            <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
+                                <span class="text-lg">📚</span>
+                            </div>
+                            <div class="flex-1">
+                                <p class="font-medium text-gray-800">Study Notes Xerox</p>
+                                <p class="text-sm text-gray-500">2 days ago</p>
+                            </div>
+                            <span class="font-semibold text-gray-800">-₹45</span>
+                        </div>
+                        <!-- @END_MAP )) -->
+                    </div>
+                </div>
+
+                <!-- Financial Literacy Module -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800">Financial Learning</h3>
+                        <div class="flex items-center space-x-2">
+                            <div class="w-2 h-2 bg-warning-500 rounded-full animate-pulse"></div>
+                            <span class="text-sm text-gray-500">5-day streak! 🔥</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Learning Progress -->
+                    <div class="mb-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm font-medium text-gray-700">Banking Basics</span>
+                            <span class="text-sm text-gray-500">80%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-gradient-to-r from-primary-500 to-secondary-500 h-2 rounded-full transition-all duration-1000" style="width: 80%"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Today's Lesson -->
+                    <div class="bg-gradient-to-r from-primary-50 to-secondary-50 rounded-xl p-4 mb-4">
+                        <h4 class="font-semibold text-gray-800 mb-2">Today's Lesson</h4>
+                        <p class="text-sm text-gray-600 mb-3">Understanding Credit Scores and Why They Matter for Students</p>
+                        <button class="bg-gradient-to-r from-primary-500 to-secondary-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:from-primary-600 hover:to-secondary-600 transition-all transform hover:scale-105">
+                            Start Learning (5 min)
+                        </button>
+                    </div>
+                    
+                    <!-- Achievement Badges -->
+                    <div>
+                        <h4 class="font-medium text-gray-700 mb-3">Recent Achievements</h4>
+                        <div class="flex space-x-3">
+                            <div class="flex flex-col items-center p-3 bg-yellow-50 rounded-lg">
+                                <div class="w-8 h-8 bg-yellow-500 rounded-full flex items-center justify-center mb-1">
+                                    <i class="fas fa-star text-white text-sm"></i>
+                                </div>
+                                <span class="text-xs text-gray-600">Budget Master</span>
+                            </div>
+                            <div class="flex flex-col items-center p-3 bg-green-50 rounded-lg">
+                                <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center mb-1">
+                                    <i class="fas fa-piggy-bank text-white text-sm"></i>
+                                </div>
+                                <span class="text-xs text-gray-600">Saver</span>
+                            </div>
+                            <div class="flex flex-col items-center p-3 bg-blue-50 rounded-lg">
+                                <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center mb-1">
+                                    <i class="fas fa-graduation-cap text-white text-sm"></i>
+                                </div>
+                                <span class="text-xs text-gray-600">Learner</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- @COMPONENT: Group Finance & UPI Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <!-- @END_COMPONENT: Group Finance & UPI Section -->
+                
+                <!-- Group Finance -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800">Group Finance</h3>
+                        <button class="text-sm text-primary-600 hover:text-primary-700 font-medium">Manage Groups</button>
+                    </div>
+                    
+                    <!-- Active Groups -->
+                    <div class="space-y-4">
+                        <div class="border border-gray-200 rounded-xl p-4 hover:shadow-sm transition-shadow" data-mock="true">
+                            <div class="flex items-center justify-between mb-3">
+                                <h4 class="font-medium text-gray-800">Hostel Room 201</h4>
+                                <span class="text-sm bg-green-100 text-green-800 px-2 py-1 rounded-full">All Settled</span>
+                            </div>
+                            <div class="flex items-center space-x-3 mb-3">
+                                <div class="flex -space-x-2">
+                                    <!-- Profile pictures of hostel roommates -->
+                                    <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=32&h=32" alt="Roommate 1" class="w-8 h-8 rounded-full border-2 border-white object-cover" />
+                                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=32&h=32" alt="Roommate 2" class="w-8 h-8 rounded-full border-2 border-white object-cover" />
+                                    <img src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=32&h=32" alt="Roommate 3" class="w-8 h-8 rounded-full border-2 border-white object-cover" />
+                                </div>
+                                <span class="text-sm text-gray-600">3 members</span>
+                            </div>
+                            <div class="text-sm text-gray-600">
+                                <span>Last expense: Internet Bill - ₹500</span>
+                            </div>
+                        </div>
+                        
+                        <div class="border border-gray-200 rounded-xl p-4 hover:shadow-sm transition-shadow" data-mock="true">
+                            <div class="flex items-center justify-between mb-3">
+                                <h4 class="font-medium text-gray-800">Study Group</h4>
+                                <span class="text-sm bg-orange-100 text-orange-800 px-2 py-1 rounded-full">₹120 pending</span>
+                            </div>
+                            <div class="flex items-center space-x-3 mb-3">
+                                <div class="flex -space-x-2">
+                                    <!-- Profile pictures of study group members -->
+                                    <img src="https://pixabay.com/get/g34a03bf29bf0d7c2ba7a5bded8fb5e7a750deea878c79207e636d872bb8cb67ebe1b28230b82f333d78d6e9b20247c5c2d975410ef3a3ca7c34a6f575aa7bb31_1280.jpg" alt="Study group member 1" class="w-8 h-8 rounded-full border-2 border-white object-cover" />
+                                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=32&h=32" alt="Study group member 2" class="w-8 h-8 rounded-full border-2 border-white object-cover" />
+                                    <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=32&h=32" alt="Study group member 3" class="w-8 h-8 rounded-full border-2 border-white object-cover" />
+                                    <img src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=32&h=32" alt="Study group member 4" class="w-8 h-8 rounded-full border-2 border-white object-cover" />
+                                </div>
+                                <span class="text-sm text-gray-600">5 members</span>
+                            </div>
+                            <div class="text-sm text-gray-600">
+                                <span>Last expense: Group Study Snacks - ₹600</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button class="w-full mt-4 bg-gradient-to-r from-secondary-500 to-secondary-600 hover:from-secondary-600 hover:to-secondary-700 text-white py-3 rounded-xl font-medium transition-all transform hover:scale-105">
+                        <i class="fas fa-plus mr-2"></i>Create New Group
+                    </button>
+                </div>
+
+                <!-- UPI Integration Mockup -->
+                <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-lg font-semibold text-gray-800">Quick Payments</h3>
+                        <i class="fas fa-qrcode text-xl text-gray-400"></i>
+                    </div>
+                    
+                    <!-- UPI ID -->
+                    <div class="bg-gray-50 rounded-xl p-4 mb-4">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm text-gray-600">Your UPI ID</p>
+                                <p class="font-medium text-gray-800" data-bind="user.upiId">arjun.kumar@paytm</p>
+                            </div>
+                            <button class="bg-primary-500 hover:bg-primary-600 text-white p-2 rounded-lg transition-colors">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Recent Contacts -->
+                    <div class="mb-6">
+                        <h4 class="font-medium text-gray-700 mb-3">Recent Contacts</h4>
+                        <div class="grid grid-cols-4 gap-3">
+                            <!-- Recent payment contacts -->
+                            <div class="text-center" data-mock="true">
+                                <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=48&h=48" alt="Recent contact 1" class="w-12 h-12 rounded-full mx-auto mb-1 object-cover" />
+                                <p class="text-xs text-gray-600">Rahul</p>
+                            </div>
+                            <div class="text-center" data-mock="true">
+                                <img src="https://pixabay.com/get/g603b1f42c13c6fe20fda7a5555d26c8c81ef6a7d6b635e85df5be2a59eedfff35f74845c8f8fcabc14f9d4147f588eb5c5937c8208a2f47a30c78bb9538bf4c3_1280.jpg" alt="Recent contact 2" class="w-12 h-12 rounded-full mx-auto mb-1 object-cover" />
+                                <p class="text-xs text-gray-600">Priya</p>
+                            </div>
+                            <div class="text-center" data-mock="true">
+                                <img src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=48&h=48" alt="Recent contact 3" class="w-12 h-12 rounded-full mx-auto mb-1 object-cover" />
+                                <p class="text-xs text-gray-600">Vikram</p>
+                            </div>
+                            <div class="text-center">
+                                <div class="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-1">
+                                    <i class="fas fa-plus text-gray-500"></i>
+                                </div>
+                                <p class="text-xs text-gray-600">Add</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Actions -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <button class="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white p-3 rounded-xl text-sm font-medium transition-all transform hover:scale-105">
+                            <i class="fas fa-arrow-up mr-2"></i>Send Money
+                        </button>
+                        <button class="bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white p-3 rounded-xl text-sm font-medium transition-all transform hover:scale-105">
+                            <i class="fas fa-arrow-down mr-2"></i>Request Money
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- @COMPONENT: Micro-Savings Assistant -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 mb-8">
+                <!-- @END_COMPONENT: Micro-Savings Assistant -->
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-lg font-semibold text-gray-800">Micro-Savings Assistant</h3>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" class="sr-only peer" checked data-implementation="Toggle round-up savings">
+                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-500"></div>
+                        <span class="ml-3 text-sm font-medium text-gray-700">Round-up Savings</span>
+                    </label>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Savings Jar Visualization -->
+                    <div class="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-6 text-center">
+                        <div class="relative w-24 h-32 mx-auto mb-4">
+                            <div class="absolute bottom-0 w-full bg-green-500 rounded-b-lg transition-all duration-1000" style="height: 60%"></div>
+                            <div class="absolute inset-0 border-4 border-green-300 rounded-lg"></div>
+                            <div class="absolute -top-2 left-1/2 transform -translate-x-1/2 w-8 h-4 bg-green-300 rounded-t-lg"></div>
+                        </div>
+                        <h4 class="font-semibold text-gray-800 mb-1">Round-up Jar</h4>
+                        <p class="text-2xl font-bold text-green-600">₹127</p>
+                        <p class="text-sm text-gray-600">From 45 transactions</p>
+                    </div>
+                    
+                    <!-- Recent Round-ups -->
+                    <div class="md:col-span-2">
+                        <h4 class="font-medium text-gray-700 mb-4">Recent Round-ups</h4>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg" data-mock="true">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 bg-orange-100 rounded-full flex items-center justify-center">
+                                        <span class="text-sm">🍽️</span>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-medium">Hostel Mess</p>
+                                        <p class="text-xs text-gray-500">₹178 → ₹180</p>
+                                    </div>
+                                </div>
+                                <span class="text-sm font-semibold text-green-600">+₹2</span>
+                            </div>
+                            
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg" data-mock="true">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                                        <span class="text-sm">🚌</span>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-medium">Auto Fare</p>
+                                        <p class="text-xs text-gray-500">₹57 → ₹60</p>
+                                    </div>
+                                </div>
+                                <span class="text-sm font-semibold text-green-600">+₹3</span>
+                            </div>
+                            
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg" data-mock="true">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center">
+                                        <span class="text-sm">📚</span>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-medium">Study Notes</p>
+                                        <p class="text-xs text-gray-500">₹43 → ₹45</p>
+                                    </div>
+                                </div>
+                                <span class="text-sm font-semibold text-green-600">+₹2</span>
+                            </div>
+                        </div>
+                        
+                        <button class="w-full mt-4 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white py-2 rounded-lg text-sm font-medium transition-all transform hover:scale-105">
+                            Transfer to Emergency Fund
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- @COMPONENT: Bottom Navigation (Mobile) -->
+        <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 lg:hidden z-50">
+            <!-- @END_COMPONENT: Bottom Navigation (Mobile) -->
+            <div class="grid grid-cols-5 h-16">
+                <button class="flex flex-col items-center justify-center space-y-1 text-primary-600">
+                    <i class="fas fa-home text-lg"></i>
+                    <span class="text-xs font-medium">Home</span>
+                </button>
+                <button class="flex flex-col items-center justify-center space-y-1 text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-chart-line text-lg"></i>
+                    <span class="text-xs">Analytics</span>
+                </button>
+                <button class="flex flex-col items-center justify-center space-y-1 text-gray-400 hover:text-gray-600 relative">
+                    <div class="w-12 h-12 bg-gradient-to-r from-primary-500 to-secondary-500 rounded-full flex items-center justify-center -mt-6 shadow-lg">
+                        <i class="fas fa-plus text-white text-xl"></i>
+                    </div>
+                </button>
+                <button class="flex flex-col items-center justify-center space-y-1 text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-users text-lg"></i>
+                    <span class="text-xs">Groups</span>
+                </button>
+                <button class="flex flex-col items-center justify-center space-y-1 text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-graduation-cap text-lg"></i>
+                    <span class="text-xs">Learn</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <!-- @COMPONENT: Add Expense Modal (Hidden by default) -->
+    <div id="addExpenseModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 hidden">
+        <!-- @END_COMPONENT: Add Expense Modal -->
+        <div class="bg-white rounded-2xl p-6 w-full max-w-md transform transition-all duration-300 scale-95 opacity-0" id="modalContent">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-xl font-semibold text-gray-800">Add Expense</h3>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 text-xl">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form class="space-y-4" data-implementation="Handle form submission and validation">
+                <!-- Amount Input -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Amount</label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">₹</span>
+                        <input type="number" placeholder="0.00" class="w-full pl-8 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all" required>
+                    </div>
+                </div>
+                
+                <!-- Category Selection -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Category</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button type="button" class="flex items-center space-x-3 p-3 border border-gray-300 rounded-xl hover:border-primary-500 hover:bg-primary-50 transition-all" onclick="selectCategory(this)">
+                            <span class="text-lg">🍽️</span>
+                            <span class="text-sm font-medium">Food & Mess</span>
+                        </button>
+                        <button type="button" class="flex items-center space-x-3 p-3 border border-gray-300 rounded-xl hover:border-primary-500 hover:bg-primary-50 transition-all" onclick="selectCategory(this)">
+                            <span class="text-lg">🎉</span>
+                            <span class="text-sm font-medium">Outings</span>
+                        </button>
+                        <button type="button" class="flex items-center space-x-3 p-3 border border-gray-300 rounded-xl hover:border-primary-500 hover:bg-primary-50 transition-all" onclick="selectCategory(this)">
+                            <span class="text-lg">🚌</span>
+                            <span class="text-sm font-medium">Transport</span>
+                        </button>
+                        <button type="button" class="flex items-center space-x-3 p-3 border border-gray-300 rounded-xl hover:border-primary-500 hover:bg-primary-50 transition-all" onclick="selectCategory(this)">
+                            <span class="text-lg">📚</span>
+                            <span class="text-sm font-medium">Study</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Split with Friends Toggle -->
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                    <div>
+                        <p class="font-medium text-gray-800">Split with friends?</p>
+                        <p class="text-sm text-gray-600">Divide this expense among your group</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" class="sr-only peer">
+                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-500"></div>
+                    </label>
+                </div>
+                
+                <!-- Description -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Description (Optional)</label>
+                    <input type="text" placeholder="What did you spend on?" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-all">
+                </div>
+                
+                <!-- Submit Button -->
+                <button type="submit" class="w-full bg-gradient-to-r from-primary-500 to-primary-600 hover:from-primary-600 hover:to-primary-700 text-white py-3 rounded-xl font-medium transition-all transform hover:scale-105 mt-6">
+                    Add Expense
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Initialize expense chart
+        (function() {
+            const ctx = document.getElementById('expenseChart');
+            if (ctx) {
+                new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Food & Mess', 'Outings & Social', 'Transport', 'Study Materials', 'Others'],
+                        datasets: [{
+                            data: [2800, 1950, 780, 630, 500],
+                            backgroundColor: [
+                                '#FB923C', // Orange
+                                '#3B82F6', // Blue
+                                '#10B981', // Green
+                                '#8B5CF6', // Purple
+                                '#6B7280'  // Gray
+                            ],
+                            borderWidth: 0,
+                            cutout: '70%'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        animation: {
+                            animateRotate: true,
+                            duration: 1000
+                        }
+                    }
+                });
+            }
+        })();
+
+        // Modal functionality
+        function openModal() {
+            const modal = document.getElementById('addExpenseModal');
+            const content = document.getElementById('modalContent');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('addExpenseModal');
+            const content = document.getElementById('modalContent');
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        function selectCategory(button) {
+            // Remove selected state from all buttons
+            document.querySelectorAll('#addExpenseModal button[type="button"]').forEach(btn => {
+                btn.classList.remove('border-primary-500', 'bg-primary-50');
+                btn.classList.add('border-gray-300');
+            });
+            
+            // Add selected state to clicked button
+            button.classList.remove('border-gray-300');
+            button.classList.add('border-primary-500', 'bg-primary-50');
+        }
+
+        // Add event listeners to quick action buttons
+        document.addEventListener('DOMContentLoaded', function() {
+            const addExpenseButtons = document.querySelectorAll('button');
+            addExpenseButtons.forEach(button => {
+                if (button.textContent.includes('Add Expense')) {
+                    button.addEventListener('click', openModal);
+                }
+            });
+
+            // Close modal when clicking outside
+            document.getElementById('addExpenseModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeModal();
+                }
+            });
+
+            // TODO: Implement peer pressure detection algorithm
+            // TODO: Implement localStorage for data persistence
+            // TODO: Add form validation and submission handling
+            // TODO: Implement real-time chart updates
+            // TODO: Add notification system for alerts
+            // TODO: Implement group finance functionality
+            // TODO: Add UPI integration
+            // TODO: Implement micro-savings calculation
+            // TODO: Add financial literacy module with progress tracking
+        });
+
+        // Simulate data updates (for demo purposes)
+        setInterval(() => {
+            // Simulate random savings growth
+            const savingsElement = document.querySelector('[data-bind="user.remainingAllowance"]');
+            if (savingsElement && Math.random() > 0.95) {
+                const currentValue = parseInt(savingsElement.textContent.replace('₹', '').replace(',', ''));
+                const newValue = currentValue + Math.floor(Math.random() * 10);
+                savingsElement.textContent = `₹${newValue.toLocaleString()}`;
+            }
+        }, 5000);
+    </script>
+</body>
+</html>

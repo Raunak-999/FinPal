@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -10,36 +9,53 @@ import PeerPressureAlert from "@/components/dashboard/peer-pressure-alert";
 import SavingsProgress from "@/components/dashboard/savings-progress";
 import ExpenseModal from "@/components/common/expense-modal";
 import { expenseCategories } from "@/data/mock-data";
+import { mockExpenses, mockMonthlyBudget, mockSavingsGoals } from "@/data/mock-expenses";
 
 export default function Dashboard() {
   const [isExpenseModalOpen, setIsExpenseModalOpen] = useState(false);
 
-  // Fetch current user
-  const { data: user } = useQuery({
-    queryKey: ["/api/user/current"],
-  });
+  // Use mock data
+  const user = {
+    id: "1",
+    name: "Arjun",
+    avatar: "/avatars/arjun.jpg",
+    username: "arjun.kumar",
+    monthlyAllowance: 12000 // Changed to number
+  };
+  
+  // Calculate analytics from mock data
+  const analytics = {
+    totalSpent: Object.values(mockMonthlyBudget.spent).reduce((a, b) => Number(a) + Number(b), 0),
+    categoryTotals: mockMonthlyBudget.spent,
+    peerPressureAlert: {
+      triggered: false,
+      message: null,
+      weeklyIncrease: 0
+    },
+    recentExpenses: mockExpenses.slice(0, 4)
+  };
 
-  // Fetch user analytics
-  const { data: analytics } = useQuery({
-    queryKey: ["/api/analytics/expenses", user?.id],
-    enabled: !!user?.id,
-  });
+  const savingsGoals = mockSavingsGoals;
 
-  // Fetch savings goals
-  const { data: savingsGoals } = useQuery({
-    queryKey: ["/api/savings", user?.id],
-    enabled: !!user?.id,
-  });
+  const literacyProgress = {
+    completedModules: 3,
+    totalModules: 8,
+    currentStreak: 5,
+    moduleProgress: (3 / 8) * 100,
+    badges: ["budget_master", "saver", "learner"]
+  };
 
-  // Fetch financial literacy progress
-  const { data: literacyProgress } = useQuery({
-    queryKey: ["/api/financial-literacy", user?.id],
-    enabled: !!user?.id,
-  });
-
-  const emergencyFundGoal = savingsGoals?.find((goal: any) => goal.type === "emergency_fund");
-  const monthlyAllowance = parseFloat(user?.monthlyAllowance || "0");
-  const totalSpent = analytics?.totalSpent || 0;
+  const emergencyGoal = savingsGoals?.find((goal: any) => goal.name.toLowerCase().includes("emergency"));
+  const emergencyFundGoal = emergencyGoal
+    ? {
+        id: emergencyGoal.id,
+        type: "emergency_fund",
+        targetAmount: emergencyGoal.targetAmount.toString(),
+        currentAmount: emergencyGoal.currentAmount.toString(),
+      }
+    : null;
+  const monthlyAllowance = user.monthlyAllowance;
+  const totalSpent = analytics.totalSpent as number;
   const remainingAllowance = monthlyAllowance - totalSpent;
   const spentPercentage = monthlyAllowance > 0 ? (totalSpent / monthlyAllowance) * 100 : 0;
 

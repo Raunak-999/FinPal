@@ -1,11 +1,14 @@
 import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { FinancialLiteracyProgress, Module, Lesson } from "@/types/financial-literacy";
+import { financialLiteracyModules, achievementBadges, mockFinancialLiteracyProgress } from "@/data/mock-data";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { User } from "@/types/user";
 import { 
   GraduationCap, 
   Star, 
@@ -18,9 +21,9 @@ import {
   Play,
   CheckCircle,
   Lock,
-  ArrowRight
+  ArrowRight,
+  Crown
 } from "lucide-react";
-import { financialLiteracyModules, achievementBadges } from "@/data/mock-data";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 
@@ -146,22 +149,22 @@ function LessonModal({ isOpen, onClose, lesson }: LessonModalProps) {
 export default function FinancialLiteracy() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const [selectedModule, setSelectedModule] = useState<any>(null);
+  const [selectedModule, setSelectedModule] = useState<Module | null>(null);
   const [isLessonOpen, setIsLessonOpen] = useState(false);
 
   // Fetch current user
-  const { data: user } = useQuery({
+  const { data: user = { id: "1", name: "Student", email: "student@example.com" } as User } = useQuery<User>({
     queryKey: ["/api/user/current"],
   });
 
-  // Fetch financial literacy progress
-  const { data: progress } = useQuery({
+  // Use mock data for progress
+  const { data: progress = mockFinancialLiteracyProgress } = useQuery<FinancialLiteracyProgress>({
     queryKey: ["/api/financial-literacy", user?.id],
     enabled: !!user?.id,
   });
 
-  const updateProgressMutation = useMutation({
-    mutationFn: async (updates: any) => {
+  const updateProgressMutation = useMutation<FinancialLiteracyProgress, Error, Partial<FinancialLiteracyProgress>>({
+    mutationFn: async (updates) => {
       const response = await apiRequest("PATCH", `/api/financial-literacy/${user?.id}`, updates);
       return response.json();
     },
@@ -170,7 +173,7 @@ export default function FinancialLiteracy() {
     },
   });
 
-  const startLesson = (module: any) => {
+  const startLesson = (module: Module) => {
     setSelectedModule(module);
     setIsLessonOpen(true);
   };
@@ -187,6 +190,15 @@ export default function FinancialLiteracy() {
       description: "You've earned 10 points and maintained your streak!",
     });
   };
+
+  const achievementBadges = [
+    { id: "budget_master", name: "Budget Master", description: "Create your first budget", icon: "⭐" },
+    { id: "savings_star", name: "Savings Star", description: "Save your first ₹1000", icon: "🐷" },
+    { id: "quiz_champion", name: "Quiz Champion", description: "Perfect score on 3 quizzes", icon: "🎓" },
+    { id: "streak_keeper", name: "Streak Keeper", description: "Maintain a 7-day streak", icon: "🔥" },
+    { id: "group_organizer", name: "Group Organizer", description: "Create a group expense", icon: "👥" },
+    { id: "smart_spender", name: "Smart Spender", description: "Stay under budget for a month", icon: "🧠" }
+  ];
 
   const getBadgeIcon = (badgeId: string) => {
     const iconMap: Record<string, string> = {

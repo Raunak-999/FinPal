@@ -10,7 +10,7 @@ export default function Navigation() {
 
   const navigationItems = [
     { path: "/dashboard", label: "Home", icon: Home },
-    { path: "/expenses", label: "Analytics", icon: TrendingUp },
+    { path: "/analytics", label: "Analytics", icon: TrendingUp },
     { path: "/groups", label: "Groups", icon: Users },
     { path: "/learn", label: "Learn", icon: GraduationCap },
   ];

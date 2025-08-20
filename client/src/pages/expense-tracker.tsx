@@ -1,6 +1,7 @@
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
+import { mockExpenses, mockMonthlyBudget, mockSavingsGoals } from "@/data/mock-expenses";
+import { Expense } from "@/types/expense";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,39 +32,44 @@ export default function ExpenseTracker() {
   const [isExpenseModalOpen, setIsExpenseModalOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
-  const [dateRange, setDateRange] = useState<{ from?: Date; to?: Date }>({
+  const [dateRange, setDateRange] = useState({
     from: startOfMonth(new Date()),
     to: endOfMonth(new Date()),
   });
 
-  // Fetch current user
-  const { data: user } = useQuery({
-    queryKey: ["/api/user/current"],
-  });
+  const handleDateRangeChange = (value: any) => {
+    setDateRange(value || {
+      from: startOfMonth(new Date()),
+      to: endOfMonth(new Date())
+    });
+  };
 
-  // Fetch expenses
-  const { data: expenses = [] } = useQuery({
-    queryKey: ["/api/expenses", user?.id],
-    enabled: !!user?.id,
-  });
+  // Use mock data instead of API calls
+  const user = {
+    id: "1",
+    name: "Rahul",
+    avatar: "/avatars/rahul.jpg",
+    username: "rahul.kumar"
+  };
 
-  // Fetch analytics
-  const { data: analytics } = useQuery({
-    queryKey: ["/api/analytics/expenses", user?.id],
-    enabled: !!user?.id,
-  });
+  const expenses: Expense[] = mockExpenses;
+
+  useEffect(() => {
+    console.log("Mock Expenses:", mockExpenses);
+    console.log("Mock Monthly Budget:", mockMonthlyBudget);
+  }, []);
 
   const formatCurrency = (amount: number) => `₹${Math.round(amount).toLocaleString()}`;
 
   // Filter expenses based on search and filters
-  const filteredExpenses = expenses.filter((expense: any) => {
+  const filteredExpenses = expenses.filter((expense: Expense) => {
     const matchesSearch = searchTerm === "" || 
       expense.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       expenseCategories.find(cat => cat.id === expense.category)?.name.toLowerCase().includes(searchTerm.toLowerCase());
     
     const matchesCategory = selectedCategory === "all" || expense.category === selectedCategory;
     
-    const expenseDate = new Date(expense.createdAt);
+    const expenseDate = new Date(expense.date);
     const matchesDate = (!dateRange.from || expenseDate >= dateRange.from) &&
                        (!dateRange.to || expenseDate <= dateRange.to);
     
@@ -71,31 +77,32 @@ export default function ExpenseTracker() {
   });
 
   // Calculate statistics
-  const totalExpenses = filteredExpenses.reduce((sum: number, expense: any) => 
+  const totalExpenses = filteredExpenses.reduce((sum: number, expense: Expense) => 
     sum + parseFloat(expense.amount), 0);
   
-  const roundUpSavings = calculateRoundUpSavings(filteredExpenses);
-  const peerPressureAlert = detectPeerPressure(filteredExpenses);
+  // Add type assertions since we know our data matches
+  const roundUpSavings = calculateRoundUpSavings(filteredExpenses as any[]);
+  const peerPressureAlert = detectPeerPressure(filteredExpenses as any[]);
 
   // Monthly comparison
-  const thisMonthExpenses = expenses.filter((expense: any) => {
-    const expenseDate = new Date(expense.createdAt);
+  const thisMonthExpenses = expenses.filter((expense: Expense) => {
+    const expenseDate = new Date(expense.date);
     const now = new Date();
     return expenseDate.getMonth() === now.getMonth() && 
            expenseDate.getFullYear() === now.getFullYear();
   });
 
-  const lastMonthExpenses = expenses.filter((expense: any) => {
-    const expenseDate = new Date(expense.createdAt);
+  const lastMonthExpenses = expenses.filter((expense: Expense) => {
+    const expenseDate = new Date(expense.date);
     const lastMonth = new Date();
     lastMonth.setMonth(lastMonth.getMonth() - 1);
     return expenseDate.getMonth() === lastMonth.getMonth() && 
            expenseDate.getFullYear() === lastMonth.getFullYear();
   });
 
-  const thisMonthTotal = thisMonthExpenses.reduce((sum: number, expense: any) => 
+  const thisMonthTotal = thisMonthExpenses.reduce((sum: number, expense: Expense) => 
     sum + parseFloat(expense.amount), 0);
-  const lastMonthTotal = lastMonthExpenses.reduce((sum: number, expense: any) => 
+  const lastMonthTotal = lastMonthExpenses.reduce((sum: number, expense: Expense) => 
     sum + parseFloat(expense.amount), 0);
   
   const monthlyChange = lastMonthTotal > 0 ? 
@@ -287,7 +294,7 @@ export default function ExpenseTracker() {
                       mode="range"
                       defaultMonth={dateRange.from}
                       selected={dateRange}
-                      onSelect={(range) => setDateRange(range || {})}
+                      onSelect={handleDateRangeChange}
                       numberOfMonths={2}
                     />
                   </PopoverContent>
@@ -352,7 +359,7 @@ export default function ExpenseTracker() {
               <CardTitle>Spending by Category</CardTitle>
             </CardHeader>
             <CardContent>
-              <ExpenseChart data={analytics?.categoryTotals || {}} className="h-80" />
+              <ExpenseChart data={mockMonthlyBudget.spent} className="h-80" />
             </CardContent>
           </Card>
         </motion.div>

@@ -1,29 +1,32 @@
-import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useState, useEffect, type ChangeEvent } from "react";
 import { motion } from "framer-motion";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
-import { 
-  Plus, 
-  Users, 
-  Crown, 
-  CheckCircle, 
-  Clock, 
-  Send,
-  QrCode,
-  Copy,
+import { Separator } from "@/components/ui/separator";
+import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
+import type { Group, GroupMember, GroupExpense } from "@/types/group";
+import { mockGroups } from "@/data/mock-groups";
+import {
+  Plus,
+  Users,
+  IndianRupee,
+  Clock,
   UserPlus,
   Receipt,
-  AlertCircle
+  Crown,
+  Copy,
+  Send,
+  AlertCircle,
+  CheckCircle,
+  QrCodeIcon as QrCode,
+  ArrowRight
 } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
 
 interface CreateGroupFormData {
   name: string;
@@ -31,60 +34,46 @@ interface CreateGroupFormData {
   members: string[];
 }
 
-export default function GroupFinance() {
+interface SplitBillFormData {
+  amount: number;
+  description: string;
+  splitWith: string[];
+}
+
+const user = {
+  id: "1",
+  name: "Rahul",
+  avatar: "/avatars/rahul.jpg",
+  username: "rahul.kumar"
+};
+
+export default function GroupFinance(): JSX.Element {
+  type InputEvent = React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>;
+  type FormEvent = React.FormEvent<HTMLFormElement>;
   const { toast } = useToast();
-  const queryClient = useQueryClient();
+
+  // Debug log to verify data
+  useEffect(() => {
+    console.log("Mock Groups loaded:", mockGroups);
+  }, []);
   const [isCreateGroupOpen, setIsCreateGroupOpen] = useState(false);
   const [isSplitBillOpen, setIsSplitBillOpen] = useState(false);
-  const [selectedGroup, setSelectedGroup] = useState<any>(null);
+  const [selectedGroup, setSelectedGroup] = useState<Group | null>(null);
   const [newMemberEmail, setNewMemberEmail] = useState("");
   const [formData, setFormData] = useState<CreateGroupFormData>({
     name: "",
     description: "",
     members: []
   });
-
-  // Fetch current user
-  const { data: user } = useQuery({
-    queryKey: ["/api/user/current"],
+  const [splitBillData, setSplitBillData] = useState<SplitBillFormData>({
+    amount: 0,
+    description: "",
+    splitWith: []
   });
 
-  // Fetch user groups
-  const { data: groups = [] } = useQuery({
-    queryKey: ["/api/groups", user?.id],
-    enabled: !!user?.id,
-  });
-
-  const createGroupMutation = useMutation({
-    mutationFn: async (groupData: any) => {
-      const response = await apiRequest("POST", "/api/groups", groupData);
-      return response.json();
-    },
-    onSuccess: () => {
-      toast({
-        title: "Success! 🎉",
-        description: "Group created successfully",
-      });
-      queryClient.invalidateQueries({ queryKey: ["/api/groups"] });
-      handleCloseCreateGroup();
-    },
-    onError: () => {
-      toast({
-        title: "Error",
-        description: "Failed to create group",
-        variant: "destructive",
-      });
-    },
-  });
-
-  const handleCloseCreateGroup = () => {
-    setIsCreateGroupOpen(false);
-    setFormData({ name: "", description: "", members: [] });
-  };
-
-  const handleCreateGroup = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!formData.name.trim()) {
+  const handleSubmitGroup = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (!formData.name) {
       toast({
         title: "Missing Information",
         description: "Please enter a group name",
@@ -92,14 +81,213 @@ export default function GroupFinance() {
       });
       return;
     }
+    
+    toast({
+      title: "Group created!",
+      description: "You can now start adding expenses."
+    });
 
-    createGroupMutation.mutate({
-      name: formData.name,
-      description: formData.description,
-      createdBy: user?.id,
-      members: [user?.id, ...formData.members]
+    setIsCreateGroupOpen(false);
+    setFormData({
+      name: "",
+      description: "",
+      members: []
     });
   };
+
+  const handleSplitBill = () => {
+    if (!splitBillData.amount || !splitBillData.description) return;
+
+    toast({
+      title: "Bill split successfully!",
+      description: "Everyone has been notified."
+    });
+
+    setIsSplitBillOpen(false);
+    setSplitBillData({
+      amount: 0,
+      description: "",
+      splitWith: []
+    });
+  };
+
+  const handleInputChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>, field: keyof CreateGroupFormData) => {
+    setFormData(prev => ({
+      ...prev,
+      [field]: e.target.value
+    }));
+  };
+
+  return (
+    <div className="container py-6 space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold">Group Finance</h1>
+          <p className="text-muted-foreground">Split bills and manage group expenses with friends</p>
+        </div>
+        <Dialog open={isCreateGroupOpen} onOpenChange={setIsCreateGroupOpen}>
+          <DialogTrigger asChild>
+            <Button>
+              <Plus className="w-4 h-4 mr-2" />
+              Create Group
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Create New Group</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="name">Group Name</Label>
+                <Input
+                  id="name"
+                  value={formData.name}
+                  onChange={(e) => handleInputChange(e, 'name')}
+                  placeholder="Weekend Trip, Hostel Room, etc."
+                />
+              </div>
+              <div>
+                <Label htmlFor="description">Description</Label>
+                <Textarea
+                  id="description"
+                  value={formData.description}
+                  onChange={(e) => handleInputChange(e, 'description')}
+                  placeholder="What's this group for?"
+                />
+              </div>
+              </div>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {mockGroups.map((group) => (
+          <Card key={group.id} className="hover:shadow-lg transition-shadow">
+            <CardHeader>
+              <CardTitle className="flex items-center justify-between">
+                {group.name}
+                <Badge>₹{group.totalAmount}</Badge>
+              </CardTitle>
+              <CardDescription>{group.description}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <div className="flex -space-x-2">
+                  {group.members.map((member) => (
+                    <Avatar key={member.id} className="border-2 border-background">
+                      <AvatarImage src={member.avatar} />
+                      <AvatarFallback>{member.name[0]}</AvatarFallback>
+                    </Avatar>
+                  ))}
+                  <Button variant="ghost" size="icon" className="ml-2">
+                    <UserPlus className="w-4 h-4" />
+                  </Button>
+                </div>
+                <Separator />
+                <div className="space-y-2">
+                  {group.expenses.slice(0, 2).map((expense) => (
+                    <div key={expense.id} className="flex items-center justify-between text-sm">
+                      <span>{expense.description}</span>
+                      <Badge>₹{expense.amount}</Badge>
+                    </div>
+                  ))}
+                  {group.expenses.length > 2 && (
+                    <Button variant="link" className="w-full p-0">
+                      View all expenses
+                      <ArrowRight className="w-4 h-4 ml-2" />
+                    </Button>
+                  )}
+                </div>
+                <Button 
+                  className="w-full" 
+                  variant="outline" 
+                  onClick={() => {
+                    setSelectedGroup(group);
+                    setIsSplitBillOpen(true);
+                  }}
+                >
+                  <Receipt className="w-4 h-4 mr-2" />
+                  Split a Bill
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <Dialog open={isSplitBillOpen} onOpenChange={setIsSplitBillOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Split a Bill</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="amount">Amount</Label>
+              <div className="relative">
+                <IndianRupee className="absolute left-3 top-3 w-4 h-4 text-muted-foreground" />
+                <Input
+                  id="amount"
+                  type="number"
+                  className="pl-9"
+                  placeholder="0.00"
+                  value={splitBillData.amount || ''}
+                  onChange={(e) => setSplitBillData(prev => ({
+                    ...prev,
+                    amount: parseFloat(e.target.value) || 0
+                  }))}
+                />
+              </div>
+            </div>
+            <div>
+              <Label htmlFor="description">Description</Label>
+              <Input
+                id="description"
+                placeholder="What's this expense for?"
+                value={splitBillData.description}
+                onChange={(e) => setSplitBillData(prev => ({
+                  ...prev,
+                  description: e.target.value
+                }))}
+              />
+            </div>
+            {selectedGroup && (
+              <div>
+                <Label>Split Between</Label>
+                <div className="flex flex-wrap gap-2 mt-2">
+                  {selectedGroup.members.map((member) => (
+                    <Badge key={member.id} className="gap-2">
+                      {member.name}
+                      <button 
+                        className="hover:text-destructive"
+                        onClick={() => setSplitBillData(prev => ({
+                          ...prev,
+                          splitWith: prev.splitWith.filter(id => id !== member.id)
+                        }))}
+                      >
+                        ×
+                      </button>
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            )}
+            <Button className="w-full" onClick={handleSplitBill}>
+              Split Bill
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+
+  // Using mock data for prototype
+
+  const handleCloseCreateGroup = () => {
+    setIsCreateGroupOpen(false);
+    setFormData({ name: "", description: "", members: [] });
+  };
+
+  // Removed duplicate handleCreateGroup in favor of handleSubmitGroup
 
   const addMember = () => {
     if (newMemberEmail.trim() && !formData.members.includes(newMemberEmail)) {
@@ -155,7 +343,8 @@ export default function GroupFinance() {
     }
   ];
 
-  const allGroups = [...groups, ...mockGroupData];
+  const [groups, setGroups] = useState<Group[]>([]);
+  const allGroups = [...groups, ...mockGroups];
 
   const recentContacts = [
     { name: "Rahul", avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=48&h=48&fit=crop&crop=face" },
@@ -166,11 +355,7 @@ export default function GroupFinance() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-20 lg:pb-8">
       {/* Header */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="mb-8"
-      >
+      <motion.div className="mb-8">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
           <div>
             <h1 className="text-3xl font-bold text-gray-800 mb-2">Group Finance</h1>
@@ -420,7 +605,7 @@ export default function GroupFinance() {
             <DialogTitle>Create New Group</DialogTitle>
           </DialogHeader>
           
-          <form onSubmit={handleCreateGroup} className="space-y-4">
+          <form onSubmit={handleSubmitGroup} className="space-y-4">
             <div>
               <Label htmlFor="group-name">Group Name</Label>
               <Input
@@ -490,9 +675,8 @@ export default function GroupFinance() {
               <Button 
                 type="submit" 
                 className="flex-1 finpal-button-primary"
-                disabled={createGroupMutation.isPending}
               >
-                {createGroupMutation.isPending ? "Creating..." : "Create Group"}
+                Create Group
               </Button>
             </div>
           </form>

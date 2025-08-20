@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import Onboarding from "@/pages/onboarding";
 import Dashboard from "@/pages/dashboard";
 import ExpenseTracker from "@/pages/expense-tracker";
+import Analytics from "@/pages/analytics";
 import GroupFinance from "@/pages/group-finance";
 import FinancialLiteracy from "@/pages/financial-literacy";
 import NotFound from "@/pages/not-found";
@@ -18,6 +19,7 @@ function Router() {
       <Route path="/onboarding" component={Onboarding} />
       <Route path="/dashboard" component={Dashboard} />
       <Route path="/expenses" component={ExpenseTracker} />
+      <Route path="/analytics" component={Analytics} />
       <Route path="/groups" component={GroupFinance} />
       <Route path="/learn" component={FinancialLiteracy} />
       <Route component={NotFound} />
